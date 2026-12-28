@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "astraforge"
+version = "0.1.0"
+description = "Offline multi-view mesh fitting and inspection for artist-directed workflows"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "Pillow>=10"]
+
+[project.scripts]
+astraforge = "astraforge.__main__:main"
+
+[tool.setuptools]
+packages = ["astraforge"]
+
+[tool.setuptools.package-data]
+astraforge = ["templates/*.html"]

@@ -1,0 +1,607 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AstraForge · 多视图标记</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  --bg: #0f151e;
+  --pane: #1a2530;
+  --line: #435161;
+  --accent: #71f2c8;
+  --paper: #f6eee0;
+  --warn: #ffc882;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--paper);
+  font:
+    15px/1.55 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  margin: 0;
+}
+main,
+header,
+footer {
+  max-width: 1240px;
+  width: 92%;
+  margin: 0 auto;
+}
+header,
+footer,
+nav,
+.flex,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header,
+footer,
+.row {
+  justify-content: space-between;
+}
+header,
+footer {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+header b {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+header span,
+em {
+  font-style: normal;
+  color: var(--accent);
+}
+h1 {
+  font:
+    800 clamp(26px, 3.3vw, 46px) / 1.2 system-ui,
+    sans-serif;
+  margin: 24px 0 8px;
+  letter-spacing: -1.5px;
+}
+small,
+footer,
+p {
+  color: #c2cfd9;
+  font-size: 14px;
+}
+code,
+output,
+.id,
+label b {
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+p {
+  margin: 6px 0 18px;
+}
+nav {
+  gap: 4px;
+}
+button,
+input,
+select {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 12px;
+  min-height: 40px;
+  color: inherit;
+  font: inherit;
+}
+select,
+input {
+  background: var(--bg);
+  width: 100%;
+  padding: 8px;
+}
+button {
+  cursor: pointer;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button:enabled:hover {
+  border-color: var(--accent);
+}
+button[aria-pressed='true'],
+button.primary {
+  background: var(--accent);
+  color: #0c1920;
+  border-color: var(--accent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.68fr) minmax(335px, 1fr);
+  gap: 26px;
+  margin-top: 16px;
+}
+#board {
+  height: auto;
+  max-width: 100%;
+  width: min(65vh, 100%);
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: #233241 radial-gradient(#3b5262 1px, transparent 1px) center / 20px 20px;
+}
+canvas,
+#art {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+canvas {
+  cursor: crosshair;
+  touch-action: none;
+}
+#art {
+  pointer-events: none;
+  user-select: none;
+}
+figure {
+  display: grid;
+  place-items: center;
+  background: #17202b;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+}
+label {
+  font-size: 13px;
+  color: #ccdae1;
+  display: block;
+}
+label b {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.03em;
+}
+.params {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+#pins {
+  list-style: none;
+  min-height: 134px;
+  max-height: 222px;
+  overflow: auto;
+  padding: 0;
+  margin: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+#pins li {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#pins li span {
+  display: block;
+  padding: 16px 0;
+  color: #b5bfca;
+}
+#pins button:first-child {
+  text-align: left;
+  flex: 1;
+  font: 14px/1.35 monospace;
+}
+#pins button:last-child {
+  min-width: 40px;
+}
+#status {
+  color: var(--warn);
+  min-height: 26px;
+}
+#count {
+  font: bold 20px monospace;
+}
+#keep {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  accent-color: var(--accent);
+  margin: 0 6px 0 0;
+}
+#save {
+  display: block;
+  width: 100%;
+  margin: 16px 0 12px;
+}
+#point {
+  color: var(--accent);
+}
+footer {
+  border-block: 1px solid var(--line);
+  margin-top: 30px;
+  font-size: 12px;
+  word-break: break-all;
+}
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  button {
+    font-size: 13px;
+  }
+  header {
+    padding: 12px 0;
+  }
+  h1 {
+    margin-top: 12px;
+  }
+  .row {
+    gap: 6px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button {
+    padding: 6px 9px;
+  }
+  #pins {
+    min-height: 70px;
+  }
+  #board {
+    width: min(60vh, 100%);
+  }
+}
+</style>
+<header><b>Astra<span>Forge</span></b><code>01 / LOCAL　<span>本机数据</span></code></header>
+<main>
+<h1>多视图标记 <em>/</em> Pins</h1>
+<p>拖动图上的点设定目标。单击顶点可固定原位。换视角后，拖动亮圈为同一个顶点补充约束。<br>Drag to set a target. Click to pin. Switch views and drag the highlighted point for a second observation.</p>
+<div class="grid">
+ <div>
+  <div class="row"><nav id="angles" aria-label="视角"></nav><nav id="style" aria-label="渲染模式"></nav></div>
+  <figure><div id="board"><img id="art" alt="所选视角的网格图"><canvas id="pins-view" tabindex="0" aria-label="拖动标记。选中后可用方向键按像素微调，Shift 加速"></canvas></div></figure>
+  <div class="row"><output id="point" aria-live="polite"></output><small id="size"></small></div>
+  <small>方向键调整 1 px，Shift 加速。空白处取消选择。<br>Arrow keys nudge a selected target. Click the background to deselect.</small>
+ </div>
+ <aside>
+  <div class="row"><strong>目标 <span id="count">00</span></strong><div class="flex"><button id="link">原位固定 · Pin</button><button id="undo">撤回 · Undo</button></div></div>
+  <ul id="pins"></ul>
+  <div id="status" role="status"></div>
+  <div class="params">
+   <label>影响半径<br><b>RADIUS</b><input type="number" step="any" min="0" id="radius"></label>
+   <label>位移上限<br><b>LIMIT</b><input type="number" step="any" min="0" id="limit"></label>
+   <label>求解方式<br><b>MODE</b><select id="mode"><option>RBF</option><option>HYBRID</option><option>ARAP</option></select></label>
+  </div>
+  <p>单位同网格。初值取包围盒对角线的 10% 和 1%。<br>In mesh units. Adjust the defaults for the region you are working on.</p>
+  <label class="flex"><input type="checkbox" id="keep">共点一起移动 · Share coincident vertices</label>
+  <small>重叠独立物件保持关闭。标记投影可能被遮挡，换角度确认可见性。<br>Leave off for overlapping parts. Check visibility in each view.</small>
+  <button id="save" class="primary" disabled>导出标记 · checked.json　↓</button>
+  <small>此页含本地几何信息。保存参数后，回到命令行运行 fit。<br>Keep this page private. Run fit on the original input and your saved JSON.</small>
+ </aside>
+</div>
+</main>
+<footer><span>porfeng × GPT 6.3 Astra</span><code id="identity"></code></footer>
+<script id="payload" type="application/json">__INPUT__</script>
+<script>
+'use strict';
+const $ = (selector) => document.querySelector(selector);
+const pack = JSON.parse($('#payload').textContent);
+$('#payload').remove();
+const recipe = pack.recipe,
+  views = Object.keys(recipe.views),
+  W = recipe.resolution[0];
+function unpack(s, t) {
+  const raw = atob(s),
+    bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new t(bytes.buffer);
+}
+const xyz = unpack(pack.vertices, Float64Array);
+delete pack.vertices;
+let cam = views[0],
+  kind = 'clay',
+  selected = -1,
+  marks = [],
+  changes = [],
+  drag = null,
+  map;
+const canvas = $('#pins-view'),
+  ctx = canvas.getContext('2d');
+const project = (i) =>
+  recipe.views[cam]
+    .slice(0, 2)
+    .map((r) => r[0] * xyz[i * 3] + r[1] * xyz[i * 3 + 1] + r[2] * xyz[i * 3 + 2] + r[3]);
+const same = (m, i, c) => m.i === i && m.cam === c;
+const at = (i, c = cam) => marks.find((m) => same(m, i, c));
+const clamp = (n) => Math.min(1, Math.max(0, n));
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const loc = (e) => {
+  const rect = canvas.getBoundingClientRect();
+  return [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height].map(clamp);
+};
+function setStatus(s) {
+  $('#status').textContent = s;
+}
+function choices(target, options, fn) {
+  for (const [key, label] of Object.entries(options)) {
+    const btn = document.createElement('button');
+    btn.dataset.id = key;
+    btn.textContent = label;
+    btn.onclick = () => {
+      if (!drag) {
+        fn(key);
+        show();
+      }
+    };
+    $(target).appendChild(btn);
+  }
+}
+choices(
+  '#angles',
+  Object.fromEntries(
+    views.map((k) => [
+      k,
+      { front: '0°', quarter: '+50°', reverse: '−50°', back: '180°', side: '90°' }[k],
+    ])
+  ),
+  (v) => (cam = v)
+);
+choices('#style', { clay: '白模', wire: '线框', normal: '法线', depth: '深度' }, (v) => (kind = v));
+function show() {
+  if (canvas.dataset.camera !== cam) {
+    map = unpack(pack.maps[cam], Int32Array);
+    canvas.dataset.camera = cam;
+  }
+  $('#art').src = cam + '-' + kind + '.png';
+  for (const b of document.querySelectorAll('nav button'))
+    b.setAttribute('aria-pressed', String([cam, kind].includes(b.dataset.id)));
+  refresh();
+}
+function paint() {
+  const s = canvas.clientWidth;
+  if (!s) return;
+  const ratio = Math.min(devicePixelRatio, 2);
+  canvas.width = canvas.height = Math.round(s * ratio);
+  ctx.scale(ratio, ratio);
+  function glyph(i, uv, active) {
+    const src = project(i).map((a) => a * s),
+      dst = uv.map((a) => a * s),
+      ink = active ? '#74ffdb' : '#ffbb72';
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#151e28';
+    ctx.beginPath();
+    ctx.moveTo(...src);
+    ctx.lineTo(...dst);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (const [p, r] of [
+      [src, 3],
+      [dst, active ? 8 : 5],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(...p, r, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#0b1320';
+      ctx.stroke();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    if (active) {
+      const text = '#' + i;
+      ctx.font = 'bold 12px monospace';
+      const w = ctx.measureText(text).width + 10;
+      const x = Math.max(0, Math.min(s - w, dst[0] + 11)),
+        y = Math.max(0, Math.min(s - 21, dst[1] - 23));
+      ctx.fillStyle = '#11202b';
+      ctx.fillRect(x, y, w, 20);
+      ctx.fillStyle = ink;
+      ctx.fillText(text, x + 5, y + 14);
+    }
+  }
+  for (const m of marks) if (m.cam === cam && m.i !== selected) glyph(m.i, m.uv, false);
+  if (selected >= 0) {
+    const uv = drag?.uv || at(selected)?.uv || project(selected);
+    glyph(selected, uv, true);
+    $('#point').textContent =
+      '#' +
+      selected +
+      '　Δ ' +
+      uv.map((n, j) => ((n - project(selected)[j]) * W).toFixed(1)).join(', ') +
+      ' px';
+  } else $('#point').textContent = '选择顶点 · Select a vertex';
+}
+function refresh() {
+  const list = $('#pins');
+  list.replaceChildren();
+  if (!marks.length) {
+    const empty = document.createElement('li');
+    empty.innerHTML = '<span>还没有标记 · No observations yet</span>';
+    list.appendChild(empty);
+  }
+  marks.forEach((m) => {
+    const li = document.createElement('li'),
+      btn = document.createElement('button'),
+      remove = document.createElement('button');
+    btn.textContent =
+      '#' + m.i + '  /  ' + m.cam + '   ' + m.uv.map((n) => (n * W).toFixed(1)).join(', ');
+    btn.setAttribute('aria-pressed', String(m.i === selected && m.cam === cam));
+    btn.onclick = () => {
+      if (drag) return;
+      cam = m.cam;
+      selected = m.i;
+      show();
+      canvas.focus({ preventScroll: true });
+    };
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', '移除 #' + m.i + ' ' + m.cam);
+    remove.onclick = () => {
+      if (drag) return;
+      remember();
+      marks = marks.filter((x) => x !== m);
+      selected = -1;
+      refresh();
+    };
+    li.append(btn, remove);
+    list.appendChild(li);
+  });
+  $('#count').textContent = String(marks.length).padStart(2, '0');
+  $('#undo').disabled = !changes.length;
+  $('#save').disabled = !marks.length;
+  $('#link').disabled = selected < 0 || !!at(selected);
+  guide();
+  paint();
+}
+function guide() {
+  const other = selected >= 0 && !at(selected);
+  const oneView = marks.length && new Set(marks.map((m) => m.cam)).size === 1;
+  setStatus(
+    other
+      ? '亮圈为投影位置 · Projected, visibility unchecked'
+      : oneView
+        ? '单视角无法确定深度 · Add another view for depth.'
+        : ''
+  );
+}
+function remember() {
+  changes.push(marks);
+  if (changes.length > 100) changes.shift();
+}
+function mark(uv) {
+  if (selected < 0) return;
+  const next = marks.filter((m) => !same(m, selected, cam));
+  next.push({ i: selected, cam, uv: uv.map(clamp) });
+  if (new Set(next.map((m) => m.i)).size > 256 || next.length > 2048) {
+    setStatus('达到标记上限 · Pin limit reached');
+    paint();
+    return;
+  }
+  remember();
+  marks = next;
+  refresh();
+}
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0 || drag) return;
+  const a = loc(e);
+  const near = (b) => dist(a, b) < (e.pointerType === 'touch' ? 17 : 10) / canvas.clientWidth;
+  const active =
+    selected >= 0 && (near(at(selected)?.uv || project(selected)) || near(project(selected)));
+  const existing = marks.find((m) => m.cam === cam && near(m.uv));
+  const [x, y] = a.map((t) => Math.min(W - 1, Math.floor(t * W)));
+  const hit = map[y * W + x];
+  selected = active ? selected : (existing?.i ?? hit);
+  if (selected < 0) {
+    refresh();
+    return;
+  }
+  const uv = at(selected)?.uv || project(selected);
+  drag = { id: e.pointerId, from: a, start: uv, uv };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.focus({ preventScroll: true });
+  paint();
+};
+function move(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag.uv = loc(e).map((a, j) => clamp(drag.start[j] + a - drag.from[j]));
+  paint();
+}
+canvas.onpointermove = move;
+canvas.onpointerup = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  move(e);
+  const uv = dist(drag.from, loc(e)) * canvas.clientWidth < 2 ? drag.start : drag.uv;
+  drag = null;
+  mark(uv);
+};
+canvas.onlostpointercapture = () => {
+  if (drag) {
+    drag = null;
+    refresh();
+  }
+};
+canvas.onkeydown = (e) => {
+  if (e.key === 'Escape') {
+    drag = null;
+    selected = -1;
+    refresh();
+    return;
+  }
+  if (drag || selected < 0 || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key))
+    return;
+  e.preventDefault();
+  const step = (e.shiftKey ? 5 : 1) / W;
+  const q = (at(selected)?.uv || project(selected)).slice();
+  q[['ArrowUp', 'ArrowDown'].includes(e.key) ? 1 : 0] +=
+    step * (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1);
+  mark(q);
+};
+$('#link').onclick = () => {
+  if (!drag && selected >= 0) mark(project(selected));
+};
+$('#undo').onclick = () => {
+  if (!drag && changes.length) {
+    marks = changes.pop();
+    selected = -1;
+    refresh();
+  }
+};
+$('#save').onclick = () => {
+  if (drag || !marks.length) return;
+  const radius = Number($('#radius').value),
+    limit = Number($('#limit').value);
+  if (![radius, limit].every((x) => Number.isFinite(x) && x > 0)) {
+    setStatus('请输入正数 · Use positive radius and limit');
+    return;
+  }
+  const draft = {
+    ...recipe,
+    marks,
+    radius,
+    limit,
+    mode: $('#mode').value,
+    share_coincident: $('#keep').checked,
+  };
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(draft, null, 2) + '\n'], { type: 'application/json' })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'checked.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
+$('#size').textContent = W + ' × ' + W + ' px';
+$('#identity').textContent = 'SHA256 ' + recipe.mesh_sha256;
+$('#radius').value = Number((pack.extent * 0.1).toPrecision(4));
+$('#limit').value = Number((pack.extent * 0.01).toPrecision(4));
+new ResizeObserver(paint).observe($('#board'));
+show();
+</script>
+</html>

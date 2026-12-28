@@ -1,0 +1,297 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>AstraForge · 同机位对照</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --line: #3b4b5d;
+  --sea: #71f2c8;
+  --paper: #fff4df;
+  --soft: #c2cfd9;
+}
+body {
+  background: #10161f;
+  color: var(--paper);
+  margin: 0 auto;
+  padding: 0 16px;
+  max-width: 1160px;
+  font:
+    15px/1.55 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+}
+header,
+footer,
+section,
+nav,
+figure,
+figcaption,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header,
+footer,
+section,
+figcaption,
+.legend {
+  justify-content: space-between;
+}
+header,
+footer {
+  padding-block: 17px;
+  border-bottom: 1px solid var(--line);
+}
+header b {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+h1 {
+  font-size: clamp(27px, 4vw, 47px);
+  letter-spacing: -0.05em;
+  margin: 14px 0 2px;
+}
+a,
+em,
+header span,
+output {
+  color: var(--sea);
+  font-style: normal;
+}
+p,
+footer {
+  color: var(--soft);
+  font-size: 14px;
+}
+p {
+  margin: 4px 0 14px;
+}
+a {
+  text-underline-offset: 4px;
+}
+button,
+input {
+  font: inherit;
+  cursor: pointer;
+}
+button {
+  border: 1px solid #496179;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  padding: 7px 13px;
+  font-size: 14px;
+  min-height: 40px;
+}
+button:hover:enabled {
+  border-color: var(--sea);
+}
+button[aria-pressed='true'] {
+  background: var(--sea);
+  color: #0f1520;
+  font-weight: 700;
+}
+#stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+figure {
+  margin: 0;
+  background: linear-gradient(145deg, #22313f, #141f2c);
+  border: 1px solid var(--line);
+  position: relative;
+}
+img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1;
+}
+figcaption {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 11px 14px;
+  font: 14px monospace;
+  z-index: 1;
+}
+#stage.split {
+  display: block;
+  max-width: 650px;
+  margin-inline: auto;
+  position: relative;
+  --pos: 50%;
+}
+.split figure + figure {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--pos));
+}
+.split:after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--pos);
+  border-left: 2px solid #fcf1d4;
+}
+.split figure + figure figcaption {
+  justify-content: flex-end;
+}
+.split figure + figure output,
+.split figure:first-child output {
+  display: none;
+}
+#slider {
+  display: block;
+  width: min(650px, 100%);
+  margin: auto;
+  accent-color: var(--sea);
+  height: 34px;
+}
+[hidden] {
+  display: none !important;
+}
+.legend {
+  display: grid;
+  grid-template-columns: max-content auto max-content;
+  font: 13px monospace;
+}
+.legend i {
+  height: 9px;
+  background: linear-gradient(to right, #283447, #277795 5%, #58e8c1 30%, #ffe48e 60%, #ff4f47);
+}
+#stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+  gap: 10px;
+  margin: 18px 0 11px;
+}
+#stats div {
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  color: var(--soft);
+  font-size: 13px;
+}
+#stats strong {
+  display: block;
+  color: var(--paper);
+  font: 700 19px/1.6 monospace;
+}
+#stats strong.inspect {
+  color: #ffb077;
+}
+@media (max-width: 660px) {
+  nav {
+    gap: 4px;
+  }
+  button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+  figcaption {
+    font-size: 11px;
+    padding: 5px;
+  }
+  output {
+    display: none;
+  }
+  #stage {
+    gap: 4px;
+  }
+  #stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+<header><b>Astra<span>Forge</span></b><code>02 / A + B　<span>本机数据</span></code></header>
+<h1>同机位对照 <em>/</em> Review</h1>
+<p>两版共用正交镜头和深度范围，保留输入坐标和单位。<br>Shared orthographic frame and depth range. The inputs must already be aligned.</p>
+<section><nav id="cameras" aria-label="视角"></nav><nav id="modes" aria-label="图像类型"></nav><button id="split" aria-pressed="false">叠合 · Wipe</button></section>
+<div id="stage">
+ <figure><figcaption>A　原形 <output></output></figcaption><img alt="原始网格"></figure>
+ <figure><figcaption>B　候选 <output></output></figcaption><img alt="修形候选"></figure>
+</div>
+<input id="slider" type="range" min="0" max="100" value="50" aria-label="A/B 分界线" hidden>
+<div class="legend" hidden>0<i></i><span id="max"></span></div>
+<div id="stats"></div>
+<p id="caution"></p>
+<p>双向近邻均值来自独立面采样，相同曲面也会有非零值。法线变化超过 90° 的面需要人工查看。<br>Independent samples carry a nonzero noise floor. Review normals that turned more than 90°.</p>
+<footer>porfeng × GPT 6.3 Astra<a href="comparison.json">读取数值 · JSON</a></footer>
+<script id="data" type="application/json">__STUDY__</script>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const d = JSON.parse($('#data').textContent),
+  names = Object.keys(d.views),
+  direct = d.by_index;
+let cam = names[0],
+  style = direct ? 'motion' : 'clay';
+const options = { clay: '白模', wire: '线框', normal: '法线', depth: '深度' };
+if (direct) options.motion = '位移 · Δ';
+const titles = { front: '0°', quarter: '+50°', reverse: '−50°', side: '90°', back: '180°' };
+const fmt = (n) => Number(n.toPrecision(5)).toString();
+function row(label, content, warn = false) {
+  const box = document.createElement('div'),
+    strong = document.createElement('strong');
+  box.textContent = label;
+  if (warn) strong.className = 'inspect';
+  strong.textContent = content;
+  box.appendChild(strong);
+  $('#stats').appendChild(box);
+}
+function choose(id, list, fn) {
+  for (const [k, text] of Object.entries(list)) {
+    const el = document.createElement('button');
+    el.dataset.id = k;
+    el.textContent = text;
+    el.onclick = () => {
+      fn(k);
+      draw();
+    };
+    $(id).appendChild(el);
+  }
+}
+function draw() {
+  document
+    .querySelectorAll('nav button')
+    .forEach((btn) => btn.setAttribute('aria-pressed', String([cam, style].includes(btn.dataset.id))));
+  document.querySelectorAll('figure').forEach((f, i) => {
+    const prefix = i ? 'b' : 'a';
+    f.querySelector('img').src = prefix + '-' + cam + '-' + style + '.png';
+    f.querySelector('output').textContent = d.views[cam][prefix].pixels + ' px';
+  });
+  $('.legend').hidden = style !== 'motion';
+}
+choose('#cameras', Object.fromEntries(names.map((k) => [k, titles[k]])), (v) => (cam = v));
+choose('#modes', options, (v) => (style = v));
+if (direct) {
+  const peak = fmt(direct.displacement.max);
+  $('#max').textContent = peak;
+  row('位移峰值 · Max Δ', peak);
+  row('重合点分离 · Splits', direct.split_copies, direct.split_copies > 0);
+  row('法线反向候选 · Turns', direct.flipped_candidates, direct.flipped_candidates > 0);
+  row('面积归零 · Collapsed', direct.lost_faces, direct.lost_faces > 0);
+  $('#caution').textContent =
+    '位移图按顶点编号比较，对位前先确认点序一致。热度条以实际最大位移为上限。 Verify point order. The motion scale spans zero to the peak vertex displacement.';
+} else {
+  $('#caution').textContent =
+    '索引或拓扑不匹配，停用逐点位移。 Vertex or triangle layouts differ. Per-index comparison is disabled.';
+}
+row('近邻均值 · Sample mean', fmt(d.mean_two_way));
+$('#split').onclick = () => {
+  const active = $('#stage').classList.toggle('split');
+  $('#slider').hidden = !active;
+  $('#split').setAttribute('aria-pressed', String(active));
+};
+$('#slider').oninput = (e) => $('#stage').style.setProperty('--pos', e.target.value + '%');
+draw();
+</script>
+</html>

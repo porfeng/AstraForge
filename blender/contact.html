@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AstraForge · Contact</title>
+    <style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #10151c;
+  color: #fff7e6;
+  font:
+    15px/1.6 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  color-scheme: dark;
+}
+main {
+  width: min(92%, 1180px);
+  margin: auto;
+  padding: 26px 0;
+}
+header,
+footer,
+.line,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+header,
+footer {
+  font:
+    700 13px/1.6 Consolas,
+    monospace;
+  border-bottom: 1px solid #34414d;
+  padding-bottom: 14px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 32px 0 9px;
+}
+b,
+a,
+em {
+  color: #79edcb;
+  font-style: normal;
+}
+p {
+  color: #b1bfd0;
+  margin: 6px 0 20px;
+  overflow-wrap: anywhere;
+}
+button {
+  background: #1b2531;
+  border: 1px solid #546780;
+  min-width: 44px;
+  padding: 8px 12px;
+  color: #fff7e6;
+  font: 700 14px/1.5 system-ui;
+  cursor: pointer;
+  min-height: 42px;
+}
+button[aria-pressed='true'] {
+  background: #79edcb;
+  color: #10151c;
+  border-color: #79edcb;
+}
+button:hover,
+button:focus-visible {
+  outline: 2px solid #ffca59;
+  outline-offset: 2px;
+}
+input {
+  accent-color: #79edcb;
+}
+label {
+  cursor: pointer;
+  font-size: 14px;
+}
+#frames,
+.options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0 14px;
+}
+figure {
+  margin: 0;
+  background-color: #192432;
+  background-image:
+    linear-gradient(#53647822 1px, transparent 1px),
+    linear-gradient(90deg, #53647822 1px, transparent 1px);
+  background-size: 24px 24px;
+  position: relative;
+  border: 1px solid #334250;
+}
+canvas {
+  width: 100%;
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
+}
+figcaption {
+  font:
+    700 13px/1.5 Consolas,
+    monospace;
+  position: absolute;
+  top: 9px;
+  left: 12px;
+  color: #d2e1ea;
+}
+.legend {
+  justify-content: flex-start;
+  gap: 9px 24px;
+  font-size: 14px;
+}
+.legend i {
+  background: var(--chip);
+  border-radius: 50%;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+.values {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+  border-block: 1px solid #34414d;
+  padding: 18px 0;
+  margin: 20px 0 16px;
+  font-size: 14px;
+  color: #c6d4e3;
+}
+output {
+  display: block;
+  font:
+    700 clamp(18px, 2vw, 26px) / 1.2 Consolas,
+    monospace;
+  color: #fff8e9;
+  margin-top: 4px;
+}
+#negative.over {
+  color: #ff6b83;
+}
+#close.over {
+  color: #ffcf5a;
+}
+footer {
+  border-top: 1px solid #34414d;
+  border-bottom: 0;
+  padding-top: 14px;
+}
+@media (max-width: 770px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grid figure:first-child {
+    grid-column: 1/-1;
+  }
+  figcaption {
+    font-size: 11px;
+    left: 6px;
+    top: 4px;
+  }
+  .values {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 6px;
+    font-size: 12px;
+  }
+  .values output {
+    font-size: 16px;
+  }
+  .legend {
+    font-size: 12px;
+    gap: 6px 14px;
+  }
+  h1 {
+    margin-top: 19px;
+  }
+}
+</style> </head
+  ><body
+    ><main>
+      <header
+        ><span>Astra<b>Forge</b></span
+        ><span>TOUCHLAB / LOCAL</span></header
+      >
+      <h1>接触检查 <b>/</b> Contact</h1>
+      <p id="caption"></p>
+      <div class="line"
+        ><div id="frames" aria-label="选取帧"></div>
+        <div class="options"
+          ><label><input type="checkbox" id="shape" checked /> 目标轮廓</label
+          ><label><input type="checkbox" id="focus" /> 只看接近与穿入</label></div
+        ></div
+      >
+      <div class="grid">
+        <figure><canvas width="880" height="880"></canvas><figcaption>斜侧 · 3/4</figcaption></figure>
+        <figure><canvas width="880" height="880"></canvas><figcaption>正面 · XZ</figcaption></figure>
+        <figure><canvas width="880" height="880"></canvas><figcaption>俯视 · XY</figcaption></figure>
+      </div>
+      <div class="legend">
+        <span style="--chip:#79edcb"><i></i>阈值以外</span>
+        <span style="--chip:#ffcf5a"><i></i>间距不足或接触</span>
+        <span style="--chip:#ff5475"><i></i>检测到穿入</span>
+        <span style="--chip:#99a9c5"><i></i>无内外判断</span>
+        <span style="--chip:#fff"><i></i>三角面交线</span>
+      </div>
+      <div class="values" aria-live="polite">
+        <span>检查点数<output id="samples"></output></span
+        ><span>穿入点<output id="negative"></output></span>
+        <span>阈值内非负点<output id="close"></output></span
+        ><span>无符号点<output id="unknown"></output></span>
+        <span>最小读数<output id="min"></output></span><span>相交线段<output id="cross"></output></span>
+      </div>
+      <p id="detail"></p>
+      <p
+        >正交图透过表面显示点和交线，数量大时抽稀显示。开口目标只测到表面的距离，靠近开口的黄色点也可能没有符号。交线只检查非共面的三角形。未采样的区域和帧仍需另行检查。</p
+      >
+      <footer
+        ><span>porfeng × GPT 6.3 Astra</span><a href="contact.json">逐帧报告 ↗</a
+        ><a id="pack">本帧数据 ↓</a></footer
+      >
+    </main>
+    <script>
+const { report, plots } = __AF_CONTACT__;
+const $ = (id) => document.getElementById(id);
+$('caption').textContent =
+  report.probe +
+  ' → ' +
+  report.target +
+  '　/　世界坐标　/　间距阈值 ' +
+  report.clearance +
+  '　/　' +
+  report.frames.length +
+  ' 帧';
+const axes = [
+  [
+    [0.82, 0.572, 0],
+    [0.2288, -0.328, -0.9165],
+  ],
+  [
+    [1, 0, 0],
+    [0, 0, -1],
+  ],
+  [
+    [1, 0, 0],
+    [0, -1, 0],
+  ],
+];
+const colors = ['#79edcb', '#99a9c5', '#ffcf5a', '#ff5475'];
+const dot = (p, v) => p[0] * v[0] + p[1] * v[1] + p[2] * v[2];
+const charts = Array.from(document.querySelectorAll('canvas')).map((canvas, index) => {
+  const [x, y] = axes[index];
+  let left = Infinity,
+    right = -Infinity,
+    top = Infinity,
+    bottom = -Infinity;
+  for (const plot of plots) {
+    for (const group of [plot.surface.flat(), ...plot.points, plot.cuts.flat()]) {
+      for (const point of group) {
+        const a = dot(point, x),
+          b = dot(point, y);
+        left = Math.min(left, a);
+        right = Math.max(right, a);
+        top = Math.min(top, b);
+        bottom = Math.max(bottom, b);
+      }
+    }
+  }
+  const scale = (canvas.width * 0.78) / Math.max(1e-12, right - left, bottom - top);
+  const place = (p) => [
+    canvas.width * 0.5 + scale * (dot(p, x) - (left + right) * 0.5),
+    canvas.height * 0.53 + scale * (dot(p, y) - (top + bottom) * 0.5),
+  ];
+  return (plot) => {
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    if ($('shape').checked) {
+      g.fillStyle = '#33475c';
+      g.strokeStyle = '#9bb5ca38';
+      g.lineWidth = 1;
+      for (const tri of plot.surface) {
+        g.beginPath();
+        g.moveTo(...place(tri[0]));
+        g.lineTo(...place(tri[1]));
+        g.lineTo(...place(tri[2]));
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      if ($('focus').checked && k < 2) continue;
+      g.fillStyle = colors[k];
+      g.globalAlpha = k < 2 ? 0.72 : 1;
+      for (const p of plot.points[k]) {
+        g.beginPath();
+        g.arc(...place(p), k < 2 ? 3.2 : 5.2, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+    g.lineWidth = 3;
+    g.strokeStyle = '#fff';
+    for (const [a, b] of plot.cuts) {
+      g.beginPath();
+      g.moveTo(...place(a));
+      g.lineTo(...place(b));
+      g.stroke();
+    }
+  };
+});
+let active = 0;
+function draw(i) {
+  active = i;
+  const row = report.frames[i];
+  charts.forEach((chart) => chart(plots[i]));
+  Array.from($('frames').children).forEach((btn, j) =>
+    btn.setAttribute('aria-pressed', String(i === j))
+  );
+  $('samples').value = row.samples;
+  $('negative').value = row.negative;
+  $('close').value = row.within_gap;
+  $('unknown').value = row.unsigned;
+  $('min').value = Number(row.minimum.toPrecision(4));
+  $('cross').value = row.segments;
+  $('pack').href = row.file;
+  $('negative').classList.toggle('over', row.negative > 0);
+  $('close').classList.toggle('over', row.within_gap > 0);
+  const motion = report.move.some((n) => n !== 0)
+    ? ' 试移路径上有 ' + row.sweep_hits + ' 个探针触及目标。'
+    : '';
+  $('detail').textContent =
+    '第 ' +
+    row.frame +
+    ' 帧，抽查了 ' +
+    row.vertices +
+    ' 个顶点和 ' +
+    row.centers +
+    ' 个面中心。目标共有 ' +
+    row.target_parts.length +
+    ' 个连通部件，其中 ' +
+    row.target_parts.filter((s) => s.closed).length +
+    ' 个通过封闭检查。' +
+    motion;
+}
+report.frames.forEach((r, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = '第 ' + r.frame + ' 帧';
+  btn.onclick = () => draw(i);
+  $('frames').append(btn);
+});
+$('focus').onchange = $('shape').onchange = () => draw(active);
+draw(0);
+</script>
+  </body></html
+>

@@ -1,0 +1,294 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-Hans"
+  ><head
+    ><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AstraForge · Light sweep</title>
+    <style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #fff7e6;
+  background: #10151c;
+  font:
+    15px/1.6 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  color-scheme: dark;
+}
+main {
+  width: min(92%, 1140px);
+  margin: 0 auto;
+  padding: 26px 0;
+}
+header,
+footer,
+.line,
+.fields {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+header,
+footer {
+  font:
+    700 13px/1.8 Consolas,
+    monospace;
+  border-bottom: 1px solid #39424d;
+  padding-bottom: 13px;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 52px);
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  margin: 32px 0 8px;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+p {
+  margin: 5px 0 20px;
+  color: #b3c0cf;
+}
+b,
+a,
+output,
+em {
+  color: #79edcb;
+  font-style: normal;
+}
+output {
+  font:
+    700 16px Consolas,
+    monospace;
+}
+.board {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: clamp(17px, 3vw, 45px);
+  margin-bottom: 28px;
+}
+figure {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #354351;
+  background: radial-gradient(ellipse at center, #324558, #1c2733 70%);
+  aspect-ratio: 1;
+}
+#light {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#roi {
+  position: absolute;
+  border: 2px dashed #ffd075;
+  pointer-events: none;
+}
+figcaption {
+  position: absolute;
+  bottom: 2%;
+  left: 3%;
+  font:
+    700 13px Consolas,
+    monospace;
+  color: #fff;
+}
+button {
+  font: 700 14px system-ui;
+  color: #f2f4ef;
+  background: #17232e;
+  border: 1px solid #485461;
+  cursor: pointer;
+  min-height: 40px;
+  padding: 0.55em 0.8em;
+}
+button:hover,
+button:focus-visible {
+  outline: 2px solid #fff4cf;
+  outline-offset: 2px;
+}
+button[aria-pressed='true'] {
+  border-color: #79edcb;
+  color: #10151c;
+  background: #79edcb;
+}
+#choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+#choices button {
+  padding: 5px;
+  font:
+    700 13px/1.5 Consolas,
+    monospace;
+}
+button img {
+  display: block;
+  width: 100%;
+  background: #222e3b;
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+}
+label {
+  display: block;
+  width: 100%;
+  font-weight: 700;
+}
+label output {
+  float: right;
+}
+input {
+  width: 100%;
+  accent-color: #79edcb;
+  display: block;
+  margin: 13px 0 19px;
+  min-height: 22px;
+  cursor: pointer;
+}
+.fields {
+  border-block: 1px solid #34414d;
+  font-size: 13px;
+  padding: 14px 0;
+  margin-top: 18px;
+}
+.fields output {
+  display: block;
+  margin-top: 5px;
+}
+small {
+  color: #b3c0cf;
+}
+footer {
+  border: 0;
+  border-top: 1px solid #354351;
+  padding-top: 18px;
+}
+@media (max-width: 730px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    margin-top: 18px;
+  }
+  #choices {
+    max-width: 500px;
+  }
+  #choices img {
+    max-height: 105px;
+    object-fit: contain;
+  }
+  .fields {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .fields output {
+    font-size: 14px;
+  }
+}
+</style> </head
+  ><body>
+    <main>
+      <header
+        ><span>Astra<b>Forge</b></span
+        ><span>LIGHTLAB / 36 DIRECTIONS</span></header
+      >
+      <h1>只转灯光 <b>/</b> Light sweep</h1>
+      <p
+        >保持网格和相机固定，换一个打光方向检查起伏。这里使用几何法线和漫反射近似，不含材质、投影与环境反射。</p
+      >
+      <div class="board">
+        <div
+          ><figure
+            ><img id="light" alt="换光后的几何预览" /><div id="roi" hidden></div
+            ><figcaption id="caption"></figcaption></figure
+        ></div>
+        <section>
+          <h2>先看三个方向 <small>　按局部反差挑选</small></h2>
+          <div id="choices"></div>
+          <label for="yaw">方位角 · Azimuth <output id="a" for="yaw"></output></label>
+          <input id="yaw" type="range" min="-180" max="150" step="30" value="0" />
+          <label for="tilt">仰角 · Elevation <output id="b" for="tilt"></output></label>
+          <input id="tilt" type="range" min="-25" max="55" step="40" value="15" />
+          <div class="line"
+            ><button id="prev">← 上一方向</button><button id="front">回到正前方</button
+            ><button id="next">下一方向 →</button></div
+          >
+          <div class="fields" aria-live="polite">
+            <span>亮度跨度<output id="spread"></output></span
+            ><span>极亮或极暗<output id="clip"></output></span
+            ><span>受光占比<output id="lit"></output></span
+            ><span>反差评分<output id="score"></output></span>
+          </div>
+        </section>
+      </div>
+      <p id="note"></p>
+      <footer
+        ><span>porfeng × GPT 6.3 Astra</span><a href="lights.json">查看相机、光向量与评分 ↗</a></footer
+      >
+    </main>
+    <script>
+const data = __AF_LIGHT__;
+const $ = (id) => document.getElementById(id);
+let active = 0;
+function draw(index) {
+  active = (index + data.lights.length) % data.lights.length;
+  const row = data.lights[active];
+  $('yaw').value = row.azimuth;
+  $('tilt').value = row.elevation;
+  $('light').src = row.file;
+  $('caption').textContent =
+    active + 1 + ' / 36    ·    ' + data.view + '    ·    ' + (data.flat ? 'FACE' : 'SMOOTH');
+  $('a').value = row.azimuth + '°';
+  $('b').value = row.elevation + '°';
+  $('score').value = row.score.toFixed(3);
+  $('lit').value = (100 * row.lit_fraction).toFixed(1) + '%';
+  $('clip').value = (100 * row.clipped).toFixed(1) + '%';
+  $('spread').value = row.spread.toFixed(3);
+  for (const el of $('choices').children)
+    el.setAttribute('aria-pressed', String(Number(el.dataset.index) === active));
+}
+for (const i of data.selected) {
+  const row = data.lights[i],
+    button = document.createElement('button'),
+    thumb = new Image();
+  button.dataset.index = i;
+  button.onclick = () => draw(i);
+  thumb.src = row.file;
+  thumb.alt = '';
+  button.append(thumb, row.azimuth + '° / ' + row.elevation + '°');
+  $('choices').append(button);
+}
+function move() {
+  draw((Number($('yaw').value) + 180) / 30 + 12 * ((Number($('tilt').value) + 25) / 40));
+}
+$('yaw').oninput = $('tilt').oninput = move;
+$('prev').onclick = () => draw(active - 1);
+$('next').onclick = () => draw(active + 1);
+$('front').onclick = () => draw(18);
+if (data.box) {
+  const [x, y, w, h] = data.box;
+  Object.assign($('roi').style, {
+    left: x * 100 + '%',
+    top: y * 100 + '%',
+    width: w * 100 + '%',
+    height: h * 100 + '%',
+  });
+  $('roi').hidden = false;
+}
+$('note').textContent =
+  '本轮用 ' +
+  data.pixels.toLocaleString() +
+  ' 个内部像素评分。亮度跨度取第 92 与第 8 百分位之差。分值帮助寻找显露结构的角度，不能判断美感。正前方预设的仰角为 15°。';
+draw(data.selected[0]);
+</script>
+  </body></html
+>

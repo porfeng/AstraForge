@@ -1,0 +1,15 @@
+{
+  "landmarks": {
+    "floor": 0.0, "ankle": 0.10, "knee": 0.52, "hip": 0.91,
+    "waist": 1.10, "shoulder": 1.42, "neck": 1.49, "chin": 1.52,
+    "crown": 1.74, "shoulder_half_span": 0.18
+  },
+  "targets": {
+    "head_units": 7.65,
+    "neck_offset": -0.005,
+    "shoulder_offset_each": 0.012,
+    "waist_scale": 0.94,
+    "knee_fraction": 0.53,
+    "heel_degrees": 17.0
+  }
+}

@@ -1,0 +1,296 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>ViewForm · AstraForge</title>
+  <style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  --blue: #83f8d6;
+  --hot: #ff8d62;
+  --ink: #10161f;
+  --ivory: #fff6dd;
+  --line: #344350;
+}
+html {
+  background: var(--ink);
+  color: var(--ivory);
+  font:
+    16px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
+body {
+  max-width: 1220px;
+  margin: auto;
+  padding: 24px clamp(16px, 4vw, 56px);
+}
+header,
+footer,
+.row,
+.value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+header,
+footer {
+  padding: 12px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+header strong {
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+header strong span {
+  color: var(--blue);
+}
+header button {
+  color: var(--blue);
+  margin-left: auto;
+  font-size: 14px;
+}
+@media (max-width: 540px) {
+  header .edition {
+    display: none;
+  }
+  aside .row {
+    gap: 8px;
+  }
+}
+h1 {
+  font-size: clamp(44px, 5.7vw, 76px);
+  letter-spacing: -0.07em;
+  line-height: 1;
+  margin: 24px 0 12px;
+}
+p {
+  max-width: 68ch;
+  color: #bdcbd4;
+  margin: 0 0 24px;
+}
+.output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
+  align-items: start;
+}
+.stage {
+  position: relative;
+  background: radial-gradient(ellipse, #293e47, #19222d);
+  border: 1px solid var(--line);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: ew-resize;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.86;
+}
+hr {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  height: 90%;
+  border: 0;
+  border-left: 1px dashed #8699aa55;
+  margin: 0;
+}
+.labels {
+  position: absolute;
+  inset: 4% 0 auto;
+  display: flex;
+  pointer-events: none;
+}
+.labels b {
+  width: 50%;
+  padding-left: 3%;
+  font: 600 clamp(12px, 1.22vw, 16px) monospace;
+}
+.labels b + b,
+output {
+  color: var(--blue);
+}
+.note {
+  position: absolute;
+  bottom: 3%;
+  width: 100%;
+  text-align: center;
+  font: 12px monospace;
+  color: #ced4da;
+  pointer-events: none;
+}
+#warning {
+  padding: 24px;
+  font-size: 16px;
+  color: #ffc6ab;
+}
+button,
+a {
+  background: none;
+  color: inherit;
+  border: 1px solid #6d7e8a;
+  font: inherit;
+  padding: 7px 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+button[aria-pressed='true'],
+a:hover {
+  background: var(--blue);
+  color: var(--ink);
+  border-color: var(--blue);
+}
+a:focus-visible,
+input:focus-visible,
+button:focus-visible,
+.stage:focus-visible {
+  outline: 3px solid var(--hot);
+  outline-offset: 3px;
+}
+aside label {
+  display: block;
+  margin: 2px 0 15px;
+  font-size: 14px;
+  font-weight: 600;
+}
+output {
+  font: 600 15px monospace;
+}
+input {
+  width: 100%;
+  accent-color: var(--blue);
+  margin: 10px 0;
+  height: 18px;
+}
+section {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+#bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 15px;
+  margin: 14px 0;
+}
+#bars div {
+  font: 600 14px/2 monospace;
+}
+#bars b {
+  color: var(--blue);
+  float: right;
+}
+meter {
+  width: 100%;
+  height: 14px;
+  display: block;
+  accent-color: var(--blue);
+}
+footer {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  color: #a2b9c9;
+  font: 13px monospace;
+}
+@media (max-width: 820px) {
+  .output {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+  }
+  aside .row {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  aside label {
+    margin: 0;
+  }
+  button {
+    min-height: 44px;
+  }
+  #bars {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  body {
+    padding-top: 6px;
+  }
+  header {
+    font-size: 12px;
+  }
+  .note {
+    font-size: 10px;
+  }
+}
+</style>
+  <body>
+    <header
+      ><strong>Astra<span>Forge</span></strong
+      ><span class="edition">VIEWFORM　/　CALIBRATION</span>
+      <button id="language" lang="en">English</button></header
+    >
+    <main>
+      <h1>ViewForm</h1>
+      <p data-en="Drag to rotate both views. At 45°, compare the far eye, mouth and chin, then try a blink.">
+        拖动面具转动视角。两边共用同一台正交相机。停在 45°，对比远眼、嘴角和下巴，再试试眨眼。
+      </p>
+      <div class="output">
+        <div class="stage" tabindex="0" aria-label="横向拖动或方向键调整镜头">
+          <canvas width="1440" height="774" aria-label="同角度的原形与视角修形对照"></canvas>
+          <hr /><div class="labels"><b data-en="A　Base">A　原形</b><b data-en="B　Corrected">B　视角修形</b></div
+          ><span class="note">DRAG　/　← → ↑ ↓</span>
+          <div hidden id="warning"
+            data-en="WebGL 2 is unavailable. You can still inspect the weights below or run the full example in Blender.">此设备未能开启 WebGL 2。下方仍可检查角度与权重，完整示例可在 Blender 里运行。</div
+          >
+        </div>
+        <aside>
+          <label
+            ><span class="value"><span data-en="Yaw">水平角 Yaw</span> <output for="yaw"></output></span
+            ><input id="yaw" type="range" min="-100" max="100" value="45"
+          /></label>
+          <label
+            ><span class="value"><span data-en="Pitch">俯仰角 Pitch</span> <output for="pitch"></output></span
+            ><input id="pitch" type="range" min="-60" max="60" value="0"
+          /></label>
+          <label
+            ><span class="value"><span data-en="Strength">强度 Strength</span> <output for="strength"></output></span
+            ><input id="strength" type="range" min="0" max="100" value="100"
+          /></label>
+          <label
+            ><span class="value"><span data-en="Blink">闭眼 Blink</span> <output for="blink"></output></span
+            ><input id="blink" type="range" min="0" max="100" value="0"
+          /></label>
+          <div class="row"
+            ><button id="play" aria-pressed="false">慢转</button><button id="reset" data-en="Reset">复位</button
+            ><button id="close" data-en="Blink">眨眼</button></div
+          >
+        </aside>
+      </div>
+      <section
+        ><strong data-en="Band weights">相机权重 · Band weights</strong><div id="bars"></div>
+        <p data-en="This synthetic mask uses the same displacement formulas as the Blender example. ViewForm blends existing corrections. Check the base mesh and gaze target before adjusting weights.">
+          这个独立校准面具使用 Blender 示例的位移公式。视角控制器只混合预先设计的形变。调整权重前请先检查基础网格与注视目标。
+        </p></section
+      >
+    </main>
+    <footer
+      >porfeng × GPT 6.3 Astra　·　GPL-3.0-or-later<a data-en="Blender guide ↗" href="../ViewForm/docs/Guide.md"
+        >Blender 指南 ↗</a
+      ></footer
+    >
+    <script src="viewform.js"></script
+    ><script src="demo.js"></script> </body
+></html>
